@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Capi Noir: O Caso do Além</title>
+    
+    <!-- Tailwind CSS (Framework) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- SweetAlert2 para Alertas e Modais (Framework) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome (Ícones) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #0f172a; /* Slate 900 */
+            color: #e2e8f0;
+            font-family: 'Roboto', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-typewriter {
+            font-family: 'Special Elite', cursive;
+        }
+
+        /* Scanline effect for paranormal vibe */
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.4;
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .neon-text {
+            text-shadow: 0 0 5px #a855f7, 0 0 10px #a855f7;
+        }
+
+        .image-frame {
+            border: 4px solid #334155;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+            background-color: #1e293b;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animação de digitação */
+        .typing-effect {
+            overflow: hidden;
+            white-space: pre-wrap;
+            border-right: .15em solid #a855f7;
+            animation: typing 2s steps(40, end), blink-caret .75s step-end infinite;
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #a855f7; }
+        }
+
+        /* Mobile Container Max Width */
+        #game-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #6b21a8; border-radius: 10px; }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-500 selection:text-white relative">
+    <div class="scanlines"></div>
+
+    <div id="game-container" class="flex flex-col h-screen relative bg-slate-900 shadow-2xl overflow-y-auto pb-20">
+        
+        <!-- HEADER -->
+        <header class="p-4 glass-panel sticky top-0 z-40 flex justify-between items-center border-b border-purple-900/50">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-magnifying-glass text-purple-400"></i>
+                <span class="font-bold text-lg tracking-wider font-typewriter text-purple-200">CAPI NOIR</span>
+            </div>
+            <div class="text-sm font-mono bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
+                Fase <span id="ui-level" class="text-purple-400 font-bold">1</span>/20
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main id="main-content" class="flex-grow p-5 flex flex-col gap-6">
+            
+            <!-- Character Image Area -->
+            <div class="flex justify-center mt-2">
+                <div class="image-frame w-48 h-48 sm:w-56 sm:h-56">
+                    <img id="char-image" src="" alt="Personagem" class="w-full h-full object-cover" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' fill=\'%231e293b\'/><text x=\'50\' y=\'55\' font-size=\'40\' text-anchor=\'middle\' dominant-baseline=\'middle\'>❓</text></svg>'">
+                    <div id="char-name" class="absolute bottom-0 left-0 w-full bg-black/80 text-center py-1 font-typewriter text-sm text-purple-300">
+                        <!-- Name injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Narrative Text -->
+            <div class="glass-panel p-4 rounded-xl border-l-4 border-l-purple-500">
+                <p id="narrative-text" class="text-slate-300 leading-relaxed font-typewriter text-[15px] sm:text-base">
+                    <!-- Text injected via JS -->
+                </p>
+            </div>
+
+            <!-- Interaction Area (Inputs/Buttons) -->
+            <div id="interaction-area" class="w-full mt-auto mb-4">
+                <!-- Dynamically injected based on level type -->
+            </div>
+
+        </main>
+        
+        <!-- Dica Button -->
+        <div class="fixed bottom-4 right-4 z-40" style="max-width: 480px;">
+            <button onclick="showHint()" class="bg-slate-800 border border-purple-500/50 text-purple-400 w-12 h-12 rounded-full shadow-lg shadow-purple-900/50 flex justify-center items-center hover:bg-slate-700 active:scale-95 transition-all">
+                <i class="fa-solid fa-lightbulb"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- AUDIO EFFECTS (Simulated visually for reliability, but structure prepared) -->
+    
+    <script>
+        // Normaliza textos para verificação de respostas (remove acentos, põe em minúsculo)
+        const normalize = (str) => {
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+        };
+
+        // DADOS DO JOGO - 20 Fases Complexas
+        const levels = [
+            {
+                character: "Gato Preto Sombrio",
+                imageQuery: "blackcat,dark",
+                text: "A chuva caía forte sobre o seu sobretudo. Você, Detetive Capi, chegou à Mansão Blackwood. Na escadaria, um Gato Preto bloqueia seu caminho. Ele sibila: \n\n'Nenhum mortal entra sem pensar. Diga-me, detetive... O que tem que ser quebrado antes que você possa usá-lo?'",
+                type: "text",
+                answers: ["ovo", "um ovo", "ovos"],
+                hint: "Pense em algo que você come no café da manhã e tem casca."
+            },
+            {
+                character: "Coruja Guardiã",
+                imageQuery: "owl,night",
+                text: "Os portões de ferro rangem. Uma velha Coruja empoleirada em uma estátua gárgula abre um olho dourado.\n\n'Para abrir o cadeado numérico, me dê a soma exata: As pernas de uma aranha viúva-negra, mais as patas do felino que você acabou de conhecer, mais as pernas de um corvo espectral.'",
+                type: "number",
+                answers: ["14"],
+                hint: "Aranha(8) + Gato(4) + Corvo(2)."
+            },
+            {
+                character: "Tapete Possuído",
+                imageQuery: "rug,creepy",
+                text: "No saguão escuro, o tapete persa parece se mover sozinho. Fios de lã se soltam e formam letras no chão: \n\n[ A  R  A  V  I  P  A  C ]\n\nQual é a verdadeira identidade escondida neste anagrama assombrado?",
+                type: "text",
+                answers: ["capivara", "capibara"],
+                hint: "Leia de trás para frente."
+            },
+            {
+                character: "Fantasma do Relógio",
+                imageQuery: "grandfatherclock,ghost",
+                text: "Um relógio de pêndulo antigo para de bater. O espectro de um lorde vitoriano surge do vidro.\n\n'Meu tempo parou em uma progressão. Acompanhe se for capaz: O primeiro sino bateu 2 vezes. O segundo 4. O terceiro 8. O quarto 16. Quantas batidas terá o quinto sino para abrir esta porta?'",
+                type: "number",
+                answers: ["32"],
+                hint: "O número está sempre dobrando."
+            },
+            {
+                character: "Sapo Coveiro",
+                imageQuery: "frog,swamp",
+                text: "Você desce para o porão alagado. Um sapo gigante com uma pá de coveiro fuma um cachimbo.\n\n'A água me atrai, mas tem algo que a traz. O que é, o que é, detetive dentuço: Cai em pé do céu, mas corre deitado pelo chão?'",
+                type: "text",
+                answers: ["chuva", "a chuva"],
+                hint: "Olhe pela janela do início do jogo."
+            },
+            {
+                character: "Espírito Sem Rosto",
+                imageQuery: "mirror,ghost",
+                text: "Você encontra uma sala cheia de espelhos. Uma voz ressoa de todos os lados, mas não há corpo.\n\n'Eu não tenho boca, mas respondo a todos que me chamam. Não tenho corpo, mas o vento me faz viver. Quem sou eu?'",
+                type: "text",
+                answers: ["eco", "o eco", "ecos"],
+                hint: "Você ouve isso quando grita em uma caverna."
+            },
+            {
+                character: "Bicho-Preguiça Alquimista",
+                imageQuery: "sloth,potion",
+                text: "No antigo laboratório, uma Preguiça fantasmagórica mistura poções lentamente...\n\n'Seee... vocêeee... misturar... a poção da clareza (Amarelo)... com a poção da serenidade (Azul)... qual será... a cor... do elixir resultante...?'",
+                type: "text",
+                answers: ["verde", "cor verde"],
+                hint: "Mistura básica de cores primárias."
+            },
+            {
+                character: "Morcego Arquivista",
+                imageQuery: "bat,library",
+                text: "Na biblioteca mofada, um morcego de óculos voa e solta um grimório grosso no seu colo.\n\n'Há muitos registros de tempo aqui. Alguns meses do ano civil humano têm 31 dias, outros têm 30 dias. Mas responda rápido: Quantos meses têm 28 dias?'",
+                type: "text",
+                answers: ["12", "todos", "doze", "todos os meses"],
+                hint: "Janeiro tem 28 dias? Sim, e mais alguns. Fevereiro tem? Sim."
+            },
+            {
+                character: "Jacaré Mordomo",
+                imageQuery: "alligator,suit",
+                text: "Um jacaré vestido com um terno rasgado bloqueia a escada para o andar superior. Ele segura um castiçal de prata.\n\n'Sou alto quando sou jovem e inteiro. Mas me torno cada vez mais baixo à medida que envelheço no fogo. O que sou eu?'",
+                type: "text",
+                answers: ["vela", "uma vela"],
+                hint: "O que o Jacaré está segurando (ou precisaria colocar no castiçal)?"
+            },
+            // FASE 10: O ENIGMA LONGO DE CÁLCULO
+            {
+                character: "Lobo-Guará Místico",
+                imageQuery: "manedwolf,magic",
+                text: "O GRANDE RITUAL DE ALINHAMENTO.\nVocê chega na Sala dos Altares. Quatro pilares elementais rodeiam um portal.\nO Lobo-Guará diz: 'Você tem exatamente 140g de Sal Espectral para dividir. Se errar, o portal explode.'\n\nREGRAS DE CÁLCULO:\n1. O Altar do Norte exige EXATAMENTE o dobro de gramas do Altar do Sul.\n2. O Altar do Leste precisa de exatamente 10 gramas a MAIS que o Altar do Norte.\n3. O Altar do Oeste consome a energia do Leste SUBTRAÍDA da energia do Sul.\n4. A soma total dos 4 altares deve ser exatamente 140.\n\nPegue um papel e caneta. Calcule e preencha os altares.",
+                type: "ritual_puzzle",
+                answers: { n: "40", s: "20", e: "50", w: "30" },
+                hint: "Fórmula matemática: S + 2S + (2S + 10) + (Leste - S) = 140. Tente estipular um valor para o Sul primeiro. Se Sul for 20..."
+            },
+            {
+                character: "O Vazio Angular",
+                imageQuery: "geometry,dark",
+                text: "O portal se abriu! Você é jogado no Plano Espectral. Tudo é feito de geometria viva. Uma voz mecânica ecoa:\n\n'Para restaurar o espaço-tempo, ajuste o eixo. Em um relógio analógico comum da terra, se os ponteiros marcam exatamente 3 da tarde, qual é o ângulo exato, em graus, formado entre o ponteiro das horas e o dos minutos?'",
+                type: "number",
+                answers: ["90", "90 graus", "noventa"],
+                hint: "É um ângulo reto."
+            },
+            {
+                character: "A Sombra Voraz",
+                imageQuery: "shadow,monster",
+                text: "Uma mancha negra escorre pela parede tentando devorar sua luz. Ela sussurra enquanto cresce:\n\n'Quanto mais de mim você tira, maior eu fico. Sou o fim das fundações e o pesadelo de quem cava. O que sou eu?'",
+                type: "text",
+                answers: ["buraco", "o buraco", "um buraco"],
+                hint: "Com uma pá, você tira terra e cria um..."
+            },
+            {
+                character: "Urso Criptógrafo",
+                imageQuery: "polarbear,ghost",
+                text: "Um imenso Urso polar transparente te encara no abismo frio.\n\n'Meu código é a base de tudo. Se A=1, B=2, C=3 e assim por diante no alfabeto tradicional de 26 letras... Qual é o valor numérico somado da palavra CAPI ?'",
+                type: "number",
+                answers: ["29"],
+                hint: "C(3) + A(1) + P(16) + I(9)."
+            },
+            {
+                character: "O Labirinto da Bússola",
+                imageQuery: "compass,creepy",
+                text: "Você pisa em uma plataforma flutuante. O chão lhe dá instruções absolutas.\n\n'Imagine-se na Terra. Você anda 1 quilômetro direto para o SUL. Depois 1 quilômetro para o LESTE. Depois 1 quilômetro para o NORTE. Você se vê de volta EXATAMENTE no mesmo ponto de onde partiu. Apenas um animal existe neste local de partida original. Qual é a cor principal do animal?'",
+                type: "text",
+                answers: ["branco", "branca"],
+                hint: "O único lugar na Terra onde essa caminhada te traz de volta ao início é o Polo Norte. Que animal mora lá naturalmente?"
+            },
+            {
+                character: "Reflexo no Abismo",
+                imageQuery: "math,fibonacci",
+                text: "O espelho quebrado na parede reflete uma sequência infinita que te dá dor de cabeça. A voz do espelho:\n\n'Complete meu reflexo matemático de crescimento natural: 1, 1, 2, 3, 5, 8, 13... Qual o próximo número?'",
+                type: "number",
+                answers: ["21"],
+                hint: "Sequência de Fibonacci. O próximo número é a soma dos dois anteriores (8 + 13)."
+            },
+            {
+                character: "O Gêmeo Falso",
+                imageQuery: "doppelganger,dark",
+                text: "Um clone perfeito de você mesmo (uma capivara de sobretudo) sorri ironicamente.\n\n'Eu pertenço inteiramente a você, detetive. Mas todas as outras pessoas o usam muito mais do que você mesmo. O que é?'",
+                type: "text",
+                answers: ["nome", "meu nome", "o nome", "seu nome"],
+                hint: "Como as pessoas te chamam?"
+            },
+            {
+                character: "Rato Chef Zumbi",
+                imageQuery: "rat,zombie",
+                text: "Você cai em uma cozinha em ruínas. Um rato morto-vivo com chapéu de chef brinca com panelas.\n\n'Eu tinha 6 ovos perfeitos. Eu quebrei 2. Eu fritei 2. E eu comi 2. Quantos ovos me restam, capivara?'",
+                type: "number",
+                answers: ["4", "quatro"],
+                hint: "Os 2 ovos que ele quebrou são os mesmos 2 que fritou e os mesmos 2 que comeu."
+            },
+            {
+                character: "Coruja Anciã (Retorno)",
+                imageQuery: "owl,ancient",
+                text: "A Coruja Guardiã reaparece, enorme e divina.\n\n'Você foi longe, roedor. Vamos testar sua sanidade mental. Em meio ao grande dilúvio, de todas as espécies de animais da terra, quantos animais exatamente Moisés colocou em sua arca?'",
+                type: "number",
+                answers: ["0", "zero", "nenhum"],
+                hint: "Leia a pergunta com muito cuidado. Quem construiu a arca?"
+            },
+            {
+                character: "A Porta do Rei",
+                imageQuery: "door,gothic",
+                text: "O portão gigantesco que sela a câmara final possui uma fechadura com espaço para uma única letra do alfabeto.\n\n'Sou o início de Todo o universo, o meio da enTidade, e o fim da noiTe.' Que letra sou eu?",
+                type: "text",
+                answers: ["t", "letra t"],
+                hint: "Olhe para as palavras: Tudo, enTidade, noiTe."
+            },
+            {
+                character: "Rei Espectro",
+                imageQuery: "specter,king",
+                text: "O chefe final! Uma massa de sombras com uma coroa flamejante paira sobre você.\n\n'CAPIVARA INSOLENTE! Para me derrotar e fechar a fenda paranormal, responda meu enigma final ou pereça!\n\nEu não tenho peso. Eu não posso ser segurado com as mãos. Eu nunca posso ser tocado... mas com apenas uma simples palavra, eu posso ser quebrado. O que eu sou?'",
+                type: "text",
+                answers: ["promessa", "uma promessa", "segredo", "o silencio", "silencio", "silêncio"], // Aceitando silêncio também por ser cabível.
+                hint: "Quando você jura fazer algo, você faz uma..."
+            }
+        ];
+
+        // Estado do Jogo
+        let currentLevelIndex = 0;
+
+        // Elementos do DOM
+        const uiLevel = document.getElementById('ui-level');
+        const charImage = document.getElementById('char-image');
+        const charName = document.getElementById('char-name');
+        const narrativeText = document.getElementById('narrative-text');
+        const interactionArea = document.getElementById('interaction-area');
+
+        // Inicialização
+        function initGame() {
+            // Verifica localStorage para continuar de onde parou
+            const savedLevel = localStorage.getItem('capiNoirLevel');
+            if (savedLevel !== null) {
+                currentLevelIndex = parseInt(savedLevel);
+            }
+            loadLevel(currentLevelIndex);
+        }
+
+        function loadLevel(index) {
+            if (index >= levels.length) {
+                showVictory();
+                return;
+            }
+
+            const level = levels[index];
+            uiLevel.innerText = (index + 1);
+            
+            // Set Image (Usando LoremFlickr com query baseada no level para imagens dinâmicas)
+            // O fallback em onError no HTML cuidará se falhar
+            const randomCacheBuster = Math.floor(Math.random() * 1000);
+            charImage.src = `https://loremflickr.com/400/400/${level.imageQuery}?lock=${randomCacheBuster}`;
+            charName.innerText = level.character;
+
+            // Reset text animation
+            narrativeText.classList.remove('typing-effect');
+            void narrativeText.offsetWidth; // trigger reflow
+            narrativeText.innerHTML = formatText(level.text);
+            narrativeText.classList.add('typing-effect');
+
+            // Build Interaction Area
+            interactionArea.innerHTML = '';
+            
+            if (level.type === 'text' || level.type === 'number') {
+                interactionArea.innerHTML = `
+                    <div class="flex flex-col gap-3 fade-in" style="animation: fadeIn 1.5s forwards;">
+                        <input type="${level.type}" id="answer-input" placeholder="Sua resposta..." class="w-full bg-slate-800 text-purple-200 border border-purple-600 rounded-lg p-4 font-typewriter focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-inner text-lg">
+                        <button onclick="checkAnswer()" class="w-full bg-purple-700 hover:bg-purple-600 text-white font-bold py-4 rounded-lg shadow-lg shadow-purple-900/50 transition-all active:scale-95 tracking-widest">
+                            INVESTIGAR <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Allow "Enter" to submit
+                document.getElementById('answer-input').addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') checkAnswer();
+                });
+            } 
+            else if (level.type === 'ritual_puzzle') {
+                // A missão especial de 10 minutos (Fase 10)
+                interactionArea.innerHTML = `
+                    <div class="fade-in bg-slate-800/80 p-4 rounded-xl border border-red-900/50 shadow-inner" style="animation: fadeIn 1.5s forwards;">
+                        <h3 class="text-red-400 font-bold mb-3 font-typewriter text-center border-b border-red-900/50 pb-2">ALOCAÇÃO DE SAL ESPECTRAL (Gramas)</h3>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-slate-400 text-xs mb-1 font-mono uppercase">Norte (Fogo)</label>
+                                <input type="number" id="ritual-n" class="w-full bg-slate-900 text-red-300 border border-slate-700 rounded p-3 text-center font-bold focus:border-red-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-xs mb-1 font-mono uppercase">Sul (Água)</label>
+                                <input type="number" id="ritual-s" class="w-full bg-slate-900 text-blue-300 border border-slate-700 rounded p-3 text-center font-bold focus:border-blue-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-xs mb-1 font-mono uppercase">Leste (Terra)</label>
+                                <input type="number" id="ritual-e" class="w-full bg-slate-900 text-green-300 border border-slate-700 rounded p-3 text-center font-bold focus:border-green-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-xs mb-1 font-mono uppercase">Oeste (Ar)</label>
+                                <input type="number" id="ritual-w" class="w-full bg-slate-900 text-gray-300 border border-slate-700 rounded p-3 text-center font-bold focus:border-gray-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <textarea placeholder="Área para rascunho/anotações (Opcional)..." class="w-full bg-slate-900/50 text-slate-400 border border-slate-700 rounded p-2 text-sm h-20 mb-4 focus:outline-none focus:border-purple-500 font-mono"></textarea>
+                        
+                        <button onclick="checkRitual()" class="w-full bg-red-900 hover:bg-red-800 text-white font-bold py-4 rounded-lg shadow-lg shadow-red-900/80 transition-all active:scale-95 tracking-widest border border-red-500">
+                            INICIAR RITUAL <i class="fa-solid fa-fire ml-2"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            // Salva progresso
+            localStorage.setItem('capiNoirLevel', currentLevelIndex);
+        }
+
+        // Formata texto com quebras de linha em HTML
+        function formatText(text) {
+            return text.replace(/\n/g, '<br/>');
+        }
+
+        function checkAnswer() {
+            const inputEl = document.getElementById('answer-input');
+            const userAnswer = normalize(inputEl.value);
+            const level = levels[currentLevelIndex];
+
+            // Verifica se a resposta do usuário está no array de respostas aceitas
+            let isCorrect = level.answers.some(ans => normalize(ans) === userAnswer);
+
+            if (isCorrect) {
+                processCorrectAnswer();
+            } else {
+                processWrongAnswer();
+            }
+        }
+
+        function checkRitual() {
+            const n = document.getElementById('ritual-n').value;
+            const s = document.getElementById('ritual-s').value;
+            const e = document.getElementById('ritual-e').value;
+            const w = document.getElementById('ritual-w').value;
+
+            const expected = levels[currentLevelIndex].answers;
+
+            if (n === expected.n && s === expected.s && e === expected.e && w === expected.w) {
+                processCorrectAnswer("O portal se estabilizou com uma luz ofuscante! Seus cálculos estavam perfeitos, detetive.");
+            } else {
+                // Dar um feedback específico no puzzle para ajudar sem entregar
+                let total = Number(n) + Number(s) + Number(e) + Number(w);
+                let textError = "O ritual falhou.";
+                if (total !== 140) {
+                    textError = `O total de gramas colocado foi ${total}. Deveria ser exatamente 140!`;
+                } else if (Number(n) !== Number(s) * 2) {
+                    textError = `A regra 1 falhou. O Norte não é o dobro do Sul.`;
+                } else if (Number(e) !== Number(n) + 10) {
+                    textError = `A regra 2 falhou. O Leste não tem 10 a mais que o Norte.`;
+                } else if (Number(w) !== Number(e) - Number(s)) {
+                    textError = `A regra 3 falhou. Oeste não é igual a Leste menos Sul.`;
+                }
+                
+                processWrongAnswer(textError);
+            }
+        }
+
+        function processCorrectAnswer(customMsg = null) {
+            Swal.fire({
+                title: 'Desvendado!',
+                text: customMsg || "Você solucionou o enigma, detetive.",
+                icon: 'success',
+                background: '#1e293b',
+                color: '#e2e8f0',
+                confirmButtonColor: '#8b5cf6',
+                iconColor: '#10b981',
+                showClass: { popup: 'animate__animated animate__zoomIn' },
+                hideClass: { popup: 'animate__animated animate__zoomOut' }
+            }).then(() => {
+                currentLevelIndex++;
+                if (currentLevelIndex < levels.length) {
+                    loadLevel(currentLevelIndex);
+                } else {
+                    showVictory();
+                }
+            });
+        }
+
+        function processWrongAnswer(customMsg = null) {
+            Swal.fire({
+                title: 'Erro de Investigação!',
+                text: customMsg || "Isso não parece estar correto. O mistério se aprofunda.",
+                icon: 'error',
+                background: '#1e293b',
+                color: '#e2e8f0',
+                confirmButtonColor: '#ef4444',
+                iconColor: '#ef4444',
+                showClass: { popup: 'animate__animated animate__headShake' }
+            }).then(() => {
+                const inputEl = document.getElementById('answer-input');
+                if(inputEl) {
+                    inputEl.value = '';
+                    inputEl.focus();
+                }
+            });
+        }
+
+        function showHint() {
+            const hintText = levels[currentLevelIndex].hint;
+            Swal.fire({
+                title: 'Dica do Detetive',
+                text: hintText,
+                icon: 'info',
+                background: '#1e293b',
+                color: '#e2e8f0',
+                confirmButtonColor: '#3b82f6',
+                iconColor: '#3b82f6',
+                backdrop: `rgba(0,0,123,0.4)`
+            });
+        }
+
+        function showVictory() {
+            // Remove o estado salvo para o jogo poder reiniciar
+            localStorage.removeItem('capiNoirLevel');
+            
+            Swal.fire({
+                title: 'MISTÉRIO SOLUCIONADO!',
+                html: '<div class="text-left font-typewriter text-sm mt-4">Com o enigma final resolvido, a anomalia se dissipa no ar frio da noite.<br><br>Detetive Capi ajeita seu sobretudo, acende um palito de fósforo, e vira as costas para a Mansão Blackwood.<br><br>Você venceu. O mundo real está seguro... por enquanto.</div>',
+                icon: 'success',
+                background: '#0f172a',
+                color: '#e2e8f0',
+                confirmButtonText: 'Jogar Novamente',
+                confirmButtonColor: '#8b5cf6',
+                allowOutsideClick: false,
+                backdrop: `rgba(15, 23, 42, 0.9)`
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    currentLevelIndex = 0;
+                    loadLevel(0);
+                }
+            });
+        }
+
+        // Estilos e animações adicionais inseridas dinamicamente
+        const style = document.createElement('style');
+        style.innerHTML = `
+            .fade-in {
+                opacity: 0;
+            }
+            @keyframes fadeIn {
+                0% { opacity: 0; transform: translateY(10px); }
+                100% { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Inicializa o jogo assim que a página carrega
+        window.onload = initGame;
+
+    </script>
+</body>
+</html>
